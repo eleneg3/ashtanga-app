@@ -70,7 +70,7 @@ function FlowItemCard({
           <span>Individual pose</span>
         ) : (
           <span>
-            Sequence · {item.steps.length} poses
+            Sequence · {item.repetitions} {item.repetitions === 1 ? 'round' : 'rounds'}
           </span>
         )}
       </div>

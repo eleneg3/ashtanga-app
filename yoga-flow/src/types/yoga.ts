@@ -58,8 +58,28 @@ export type FlowSequenceItem = {
   id: string;
   type: 'sequence';
   sequenceId: string;
+  repetitions: number;
   steps: FlowSequenceStep[];
 };
 
 // An editor item can be either an individual pose or a sequence
 export type FlowItem = FlowPoseItem | FlowSequenceItem;
+
+export type PracticeTemplateItem =
+  | {
+      type: 'pose';
+      poseId: string;
+      breathing: BreathingSettings;
+    }
+  | {
+      type: 'sequence';
+      sequenceId: string;
+      repetitions: number;
+    };
+
+export type PracticeTemplate = {
+  id: string;
+  name: string;
+  description: string;
+  items: PracticeTemplateItem[];
+};

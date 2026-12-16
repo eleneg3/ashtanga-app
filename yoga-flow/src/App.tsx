@@ -83,6 +83,7 @@ function App() {
       id: crypto.randomUUID(),
       type: 'sequence',
       sequenceId: sequence.id,
+      repetitions: 1,
       steps: sequence.steps.map((step) => ({
         ...step,
         id: crypto.randomUUID(),
