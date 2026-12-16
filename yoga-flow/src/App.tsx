@@ -22,6 +22,7 @@ import './App.css';
 
 import { poses } from './data/poses';
 import { sequences } from './data/sequences';
+import { practiceTemplates } from './data/practiceTemplates';
 
 import PoseCard from './components/PoseCard';
 import FlowItemCard from './components/FlowItemCard';
@@ -35,6 +36,7 @@ import type {
   FlowPoseItem,
   FlowSequenceItem,
   YogaFlow,
+  PracticeTemplate,
 } from './types/yoga';
 
 function App() {
@@ -170,14 +172,53 @@ function App() {
     }
   }
 
+  function handleLoadTemplate(template: PracticeTemplate) {
+  const items: FlowItem[] = template.items.map((item) => {
+    if (item.type === 'pose') {
+      return {
+        id: crypto.randomUUID(),
+        type: 'pose',
+        poseId: item.poseId,
+        breathing: { ...item.breathing },
+      };
+    }
+
+    const sequence = sequences.find(
+      (sequence) => sequence.id === item.sequenceId
+    );
+
+    if (!sequence) {
+      throw new Error(`Sequence not found: ${item.sequenceId}`);
+    }
+
+    return {
+      id: crypto.randomUUID(),
+      type: 'sequence',
+      sequenceId: item.sequenceId,
+      repetitions: item.repetitions,
+      steps: sequence.steps.map((step) => ({
+        ...step,
+        id: crypto.randomUUID(),
+        breathing: { ...step.breathing },
+      })),
+    };
+  });
+
+  setSelectedItems(items);
+  setFlowName(template.name);
+  setCurrentFlowId(null);
+}
+
   return (
     <div className="app-layout">
       <Sidebar
         flows={savedFlows}
+        templates={practiceTemplates}
         isOpen={sidebarOpen}
         currentFlowId={currentFlowId}
         onToggle={() => setSidebarOpen((current) => !current)}
         onSelect={handleLoadFlow}
+        onSelectTemplate={handleLoadTemplate}
         onNew={handleNewFlow}
         onDelete={handleDeleteFlow}
       />

@@ -1,21 +1,25 @@
-import type { YogaFlow } from '../types/yoga';
+import type { YogaFlow, PracticeTemplate } from '../types/yoga';
 
 type SidebarProps = {
   flows: YogaFlow[];
+  templates: PracticeTemplate[];
   isOpen: boolean;
   currentFlowId: string | null;
   onToggle: () => void;
   onSelect: (flow: YogaFlow) => void;
+  onSelectTemplate: (template: PracticeTemplate) => void;
   onNew: () => void;
   onDelete: (id: string) => void;
 };
 
 function Sidebar({
   flows,
+  templates,
   isOpen,
   currentFlowId,
   onToggle,
   onSelect,
+  onSelectTemplate,
   onNew,
   onDelete,
 }: SidebarProps) {
@@ -36,7 +40,22 @@ function Sidebar({
           </button>
 
           <div className="saved-flows">
-            <h3>My saved flows</h3>
+            <h3>Practice templates</h3>
+
+            {templates.map((template) => (
+              <div key={template.id} className="saved-flow-item">
+                <button
+                  className="flow-select-button"
+                  onClick={() => onSelectTemplate(template)}
+                >
+                  {template.name}
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <div className="saved-flows">
+            <h3>My flows</h3>
 
             {flows.length === 0 ? (
               <p className="empty-flows">
