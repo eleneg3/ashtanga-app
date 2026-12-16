@@ -2,9 +2,11 @@ import type { YogaPose } from '../types/yoga';
 
 type PoseCardProps = {
   pose: YogaPose;
+  isSelected: boolean;
+  onSelect: (pose: YogaPose) => void;
 };
 
-function PoseCard({ pose }: PoseCardProps) {
+function PoseCard({ pose, isSelected, onSelect }: PoseCardProps) {
   return (
     <div className="pose-card">
       <img
@@ -16,6 +18,10 @@ function PoseCard({ pose }: PoseCardProps) {
         <h3>{pose.name}</h3>
         <p className="sanskrit-name">{pose.sanskritName}</p>
         <p>{pose.description}</p>
+
+        <button onClick={() => onSelect(pose)}>
+          {isSelected ? 'Remove from flow' : 'Add to flow'}
+        </button>
       </div>
     </div>
   );

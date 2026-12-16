@@ -77,3 +77,29 @@ h1 {
   font-style: italic;
   margin-top: 0;
 }
+
+.pose-card button {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  background-color: #647c65;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.pose-card button:hover {
+  background-color: #4d654e;
+}
+
+.selected-flow {
+  margin-top: 48px;
+  padding: 24px;
+  background-color: white;
+  border-radius: 12px;
+}
+
+.selected-flow li {
+  margin-bottom: 12px;
+}

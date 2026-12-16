@@ -5,3 +5,8 @@ export type YogaPose = {
   description: string;
   imageUrl: string;
 };
+
+export type FlowPose = {
+  poseId: string;
+  duration: number;
+};
