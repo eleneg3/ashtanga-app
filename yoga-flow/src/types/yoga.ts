@@ -15,7 +15,7 @@ export type FlowPose = {
 export type YogaFlow = {
   id: string;
   name: string;
-  poses: FlowPose[];
+  items: FlowItem[];
 };
 
 // Settings for one pose's breathing rhythm

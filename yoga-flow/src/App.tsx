@@ -21,22 +21,27 @@ import {
 import './App.css';
 
 import { poses } from './data/poses';
+import { sequences } from './data/sequences';
+
 import PoseCard from './components/PoseCard';
-import FlowPoseItem from './components/FlowPoseItem';
+import FlowItemCard from './components/FlowItemCard';
 import Sidebar from './components/Sidebar';
 
 import useLocalStorage from './hooks/useLocalStorage';
 
 import type {
   YogaPose,
-  FlowPose,
+  FlowItem,
+  FlowPoseItem,
+  FlowSequenceItem,
   YogaFlow,
 } from './types/yoga';
 
 function App() {
-  const [selectedPoses, setSelectedPoses] = useState<FlowPose[]>([]);
+  const [selectedItems, setSelectedItems] = useState<FlowItem[]>([]);
+
   const [savedFlows, setSavedFlows] =
-    useLocalStorage<YogaFlow[]>('yoga-flows', []);
+    useLocalStorage<YogaFlow[]>('yoga-flows-v2', []);
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [currentFlowId, setCurrentFlowId] =
@@ -53,18 +58,44 @@ function App() {
   );
 
   function handleSelectPose(pose: YogaPose) {
-    const newFlowPose: FlowPose = {
+    const newItem: FlowPoseItem = {
       id: crypto.randomUUID(),
+      type: 'pose',
       poseId: pose.id,
-      duration: 30,
+      breathing: {
+        inhaleSeconds: 4,
+        exhaleSeconds: 4,
+        cycles: 1,
+      },
     };
 
-    setSelectedPoses((current) => [...current, newFlowPose]);
+    setSelectedItems((current) => [...current, newItem]);
   }
 
-  function handleRemovePose(id: string) {
-    setSelectedPoses((current) =>
-      current.filter((pose) => pose.id !== id)
+  function handleSelectSequence(sequenceId: string) {
+    const sequence = sequences.find(
+      (item) => item.id === sequenceId
+    );
+
+    if (!sequence) return;
+
+    const newItem: FlowSequenceItem = {
+      id: crypto.randomUUID(),
+      type: 'sequence',
+      sequenceId: sequence.id,
+      steps: sequence.steps.map((step) => ({
+        ...step,
+        id: crypto.randomUUID(),
+        breathing: { ...step.breathing },
+      })),
+    };
+
+    setSelectedItems((current) => [...current, newItem]);
+  }
+
+  function handleRemoveItem(id: string) {
+    setSelectedItems((current) =>
+      current.filter((item) => item.id !== id)
     );
   }
 
@@ -73,13 +104,13 @@ function App() {
 
     if (!over || active.id === over.id) return;
 
-    setSelectedPoses((current) => {
+    setSelectedItems((current) => {
       const oldIndex = current.findIndex(
-        (pose) => pose.id === active.id
+        (item) => item.id === active.id
       );
 
       const newIndex = current.findIndex(
-        (pose) => pose.id === over.id
+        (item) => item.id === over.id
       );
 
       if (oldIndex === -1 || newIndex === -1) return current;
@@ -88,15 +119,21 @@ function App() {
     });
   }
 
+  function clearEditor() {
+    setSelectedItems([]);
+    setFlowName('My new flow');
+    setCurrentFlowId(null);
+  }
+
   function handleSaveFlow() {
-    if (!flowName.trim() || selectedPoses.length === 0) {
+    if (!flowName.trim() || selectedItems.length === 0) {
       return;
     }
 
     const flow: YogaFlow = {
       id: currentFlowId ?? crypto.randomUUID(),
       name: flowName.trim(),
-      poses: selectedPoses,
+      items: selectedItems,
     };
 
     setSavedFlows((current) => {
@@ -109,19 +146,17 @@ function App() {
         : [...current, flow];
     });
 
-    setCurrentFlowId(flow.id);
+    clearEditor();
   }
 
   function handleLoadFlow(flow: YogaFlow) {
-    setSelectedPoses(flow.poses);
+    setSelectedItems(flow.items);
     setFlowName(flow.name);
     setCurrentFlowId(flow.id);
   }
 
   function handleNewFlow() {
-    setSelectedPoses([]);
-    setFlowName('My new flow');
-    setCurrentFlowId(null);
+    clearEditor();
   }
 
   function handleDeleteFlow(id: string) {
@@ -130,7 +165,7 @@ function App() {
     );
 
     if (currentFlowId === id) {
-      handleNewFlow();
+      clearEditor();
     }
   }
 
@@ -156,16 +191,17 @@ function App() {
           <h2>My flow</h2>
 
           <label htmlFor="flow-name">Flow name</label>
+
           <input
             id="flow-name"
             value={flowName}
             onChange={(event) => setFlowName(event.target.value)}
           />
 
-          <p>{selectedPoses.length} poses</p>
+          <p>{selectedItems.length} items</p>
 
-          {selectedPoses.length === 0 ? (
-            <p>You haven't selected any poses yet.</p>
+          {selectedItems.length === 0 ? (
+            <p>You haven't selected anything yet.</p>
           ) : (
             <DndContext
               sensors={sensors}
@@ -173,26 +209,19 @@ function App() {
               onDragEnd={handleDragEnd}
             >
               <SortableContext
-                items={selectedPoses.map((pose) => pose.id)}
+                items={selectedItems.map((item) => item.id)}
                 strategy={verticalListSortingStrategy}
               >
                 <ul className="flow-list">
-                  {selectedPoses.map((flowPose) => {
-                    const pose = poses.find(
-                      (item) => item.id === flowPose.poseId
-                    );
-
-                    if (!pose) return null;
-
-                    return (
-                      <FlowPoseItem
-                        key={flowPose.id}
-                        flowPose={flowPose}
-                        pose={pose}
-                        onRemove={handleRemovePose}
-                      />
-                    );
-                  })}
+                  {selectedItems.map((item) => (
+                    <FlowItemCard
+                      key={item.id}
+                      item={item}
+                      poses={poses}
+                      sequences={sequences}
+                      onRemove={handleRemoveItem}
+                    />
+                  ))}
                 </ul>
               </SortableContext>
             </DndContext>
@@ -200,14 +229,16 @@ function App() {
 
           <button
             onClick={handleSaveFlow}
-            disabled={selectedPoses.length === 0 || !flowName.trim()}
+            disabled={
+              selectedItems.length === 0 || !flowName.trim()
+            }
           >
             Save flow
           </button>
         </section>
 
         <section className="pose-library">
-          <h2>Yoga poses</h2>
+          <h2>Individual poses</h2>
 
           <div className="pose-grid">
             {poses.map((pose) => (
@@ -218,6 +249,24 @@ function App() {
               />
             ))}
           </div>
+        </section>
+
+        <section className="sequence-library">
+          <h2>Predefined sequences</h2>
+
+          {sequences.map((sequence) => (
+            <div key={sequence.id} className="sequence-card">
+              <h3>{sequence.name}</h3>
+              <p>{sequence.description}</p>
+              <p>{sequence.steps.length} poses</p>
+
+              <button
+                onClick={() => handleSelectSequence(sequence.id)}
+              >
+                Add sequence to flow
+              </button>
+            </div>
+          ))}
         </section>
       </main>
     </div>
