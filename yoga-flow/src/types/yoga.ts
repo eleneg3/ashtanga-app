@@ -40,6 +40,14 @@ export type YogaSequence = {
   steps: YogaSequenceStep[];
 };
 
+export type YogaTransition = {
+  id: string;
+  name: string;
+  description: string;
+  imageUrl: string;
+  steps: YogaSequenceStep[];
+};
+
 // A pose added individually to a custom flow
 export type FlowPoseItem = {
   id: string;
@@ -53,11 +61,13 @@ export type FlowSequenceStep = YogaSequenceStep & {
   id: string;
 };
 
-// A sequence added to a custom flow
+// A sequence or transition added to a custom flow
 export type FlowSequenceItem = {
   id: string;
   type: 'sequence';
-  sequenceId: string;
+  sourceType: 'sequence' | 'transition';
+  sourceId: string;
+  sequenceId?: string;
   repetitions: number;
   steps: FlowSequenceStep[];
 };

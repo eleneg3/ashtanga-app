@@ -23,6 +23,7 @@ import './App.css';
 import { poses } from './data/poses';
 import { sequences } from './data/sequences';
 import { practiceTemplates } from './data/practiceTemplates';
+import { transitions } from './data/transitions';
 
 import PoseCard from './components/PoseCard';
 import FlowItemCard from './components/FlowItemCard';
@@ -84,9 +85,33 @@ function App() {
     const newItem: FlowSequenceItem = {
       id: crypto.randomUUID(),
       type: 'sequence',
-      sequenceId: sequence.id,
+      sourceType: 'sequence',
+      sourceId: sequence.id,
       repetitions: 1,
       steps: sequence.steps.map((step) => ({
+        ...step,
+        id: crypto.randomUUID(),
+        breathing: { ...step.breathing },
+      })),
+    };
+
+    setSelectedItems((current) => [...current, newItem]);
+  }
+
+  function handleSelectTransition(transitionId: string) {
+    const transition = transitions.find(
+      (item) => item.id === transitionId
+    );
+
+    if (!transition) return;
+
+    const newItem: FlowSequenceItem = {
+      id: crypto.randomUUID(),
+      type: 'sequence',
+      sourceType: 'transition',
+      sourceId: transition.id,
+      repetitions: 1,
+      steps: transition.steps.map((step) => ({
         ...step,
         id: crypto.randomUUID(),
         breathing: { ...step.breathing },
@@ -173,41 +198,43 @@ function App() {
   }
 
   function handleLoadTemplate(template: PracticeTemplate) {
-  const items: FlowItem[] = template.items.map((item) => {
-    if (item.type === 'pose') {
+    const items: FlowItem[] = template.items.map((item): FlowItem => {
+      if (item.type === 'pose') {
+        return {
+          id: crypto.randomUUID(),
+          type: 'pose',
+          poseId: item.poseId,
+          breathing: { ...item.breathing },
+        };
+      }
+
+      const sequence = sequences.find(
+        (sequence) => sequence.id === item.sequenceId
+      );
+
+      if (!sequence) {
+        throw new Error(`Sequence not found: ${item.sequenceId}`);
+      }
+
       return {
         id: crypto.randomUUID(),
-        type: 'pose',
-        poseId: item.poseId,
-        breathing: { ...item.breathing },
+        type: 'sequence',
+        sourceType: 'sequence',
+        sourceId: item.sequenceId,
+        sequenceId: item.sequenceId,
+        repetitions: item.repetitions,
+        steps: sequence.steps.map((step) => ({
+          ...step,
+          id: crypto.randomUUID(),
+          breathing: { ...step.breathing },
+        })),
       };
-    }
+    });
 
-    const sequence = sequences.find(
-      (sequence) => sequence.id === item.sequenceId
-    );
-
-    if (!sequence) {
-      throw new Error(`Sequence not found: ${item.sequenceId}`);
-    }
-
-    return {
-      id: crypto.randomUUID(),
-      type: 'sequence',
-      sequenceId: item.sequenceId,
-      repetitions: item.repetitions,
-      steps: sequence.steps.map((step) => ({
-        ...step,
-        id: crypto.randomUUID(),
-        breathing: { ...step.breathing },
-      })),
-    };
-  });
-
-  setSelectedItems(items);
-  setFlowName(template.name);
-  setCurrentFlowId(null);
-}
+    setSelectedItems(items);
+    setFlowName(template.name);
+    setCurrentFlowId(null);
+  }
 
   return (
     <div className="app-layout">
@@ -261,6 +288,7 @@ function App() {
                       item={item}
                       poses={poses}
                       sequences={sequences}
+                      transitions={transitions}
                       onRemove={handleRemoveItem}
                     />
                   ))}
@@ -277,6 +305,27 @@ function App() {
           >
             Save flow
           </button>
+        </section>
+
+        <section className="transition-library">
+          <h2>Transitions</h2>
+          <p>Add transitions to connect poses in your flow.</p>
+
+          <div className="transition-grid">
+            {transitions.map((transition) => (
+              <div key={transition.id} className="transition-card">
+                <h3>{transition.name}</h3>
+                <p>{transition.description}</p>
+                <p>{transition.steps.length} steps</p>
+
+                <button
+                  onClick={() => handleSelectTransition(transition.id)}
+                >
+                  Add transition to flow
+                </button>
+              </div>
+            ))}
+          </div>
         </section>
 
         <section className="pose-library">

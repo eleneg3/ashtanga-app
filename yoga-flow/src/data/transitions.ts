@@ -1,0 +1,40 @@
+import type { YogaTransition } from '../types/yoga';
+
+const oneBreath = {
+  inhaleSeconds: 4,
+  exhaleSeconds: 4,
+  cycles: 1,
+};
+
+export const transitions: YogaTransition[] = [
+  {
+    id: 'full-vinyasa',
+    name: 'Full Vinyasa',
+    description: 'A flowing transition through Chaturanga, Upward-Facing Dog and Downward-Facing Dog.',
+    imageUrl: '/poses/full-vinyasa.png',
+    steps: [
+      { poseId: 'chaturanga', breathing: { ...oneBreath } },
+      { poseId: 'upward-facing-dog', breathing: { ...oneBreath } },
+      { poseId: 'downward-dog', breathing: { ...oneBreath } },
+    ],
+  },
+  {
+    id: 'half-vinyasa',
+    name: 'Half Vinyasa',
+    description: 'A shorter vinyasa transition.',
+    imageUrl: '/poses/half-vinyasa.png',
+    steps: [
+      { poseId: 'chaturanga', breathing: { ...oneBreath } },
+      { poseId: 'upward-facing-dog', breathing: { ...oneBreath } },
+    ],
+  },
+  {
+    id: 'return-to-samasthiti',
+    name: 'Return to Samasthiti',
+    description: 'Return to the standing starting position.',
+    imageUrl: '/poses/mountain-pose.png',
+    steps: [
+      { poseId: 'mountain-pose', breathing: { ...oneBreath } },
+    ],
+  },
+];

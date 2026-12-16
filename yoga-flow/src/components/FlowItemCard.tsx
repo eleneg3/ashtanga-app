@@ -5,12 +5,14 @@ import type {
   FlowItem,
   YogaPose,
   YogaSequence,
+  YogaTransition,
 } from '../types/yoga';
 
 type FlowItemCardProps = {
   item: FlowItem;
   poses: YogaPose[];
   sequences: YogaSequence[];
+  transitions: YogaTransition[];
   onRemove: (id: string) => void;
 };
 
@@ -18,6 +20,7 @@ function FlowItemCard({
   item,
   poses,
   sequences,
+  transitions,
   onRemove,
 }: FlowItemCardProps) {
   const {
@@ -41,9 +44,25 @@ function FlowItemCard({
     ? poses.find((pose) => pose.id === item.poseId)
     : null;
 
-  const sequence = !isPose
-    ? sequences.find((sequence) => sequence.id === item.sequenceId)
+  const sourceType = !isPose
+    ? item.sourceType ?? 'sequence'
     : null;
+
+  const sourceId = !isPose
+    ? item.sourceId ?? item.sequenceId
+    : undefined;
+
+  const sequence = sourceType === 'sequence'
+    ? sequences.find((sequence) => sequence.id === sourceId)
+    : null;
+
+  const transitionItem = sourceType === 'transition'
+    ? transitions.find((transition) => transition.id === sourceId)
+    : null;
+
+  const itemName = isPose
+    ? pose?.name
+    : sequence?.name ?? transitionItem?.name;
 
   return (
     <li
@@ -56,21 +75,22 @@ function FlowItemCard({
         className="drag-handle"
         {...attributes}
         {...listeners}
-        aria-label={`Reorder ${isPose ? pose?.name : sequence?.name}`}
+        aria-label={`Reorder ${itemName ?? 'flow item'}`}
       >
         ⠿
       </button>
 
       <div className="flow-pose-info">
-        <strong>
-          {isPose ? pose?.name : sequence?.name}
-        </strong>
+        <strong>{itemName ?? 'Unknown item'}</strong>
 
         {isPose ? (
           <span>Individual pose</span>
+        ) : sourceType === 'transition' ? (
+          <span>Transition</span>
         ) : (
           <span>
-            Sequence · {item.repetitions} {item.repetitions === 1 ? 'round' : 'rounds'}
+            Sequence · {item.repetitions}{' '}
+            {item.repetitions === 1 ? 'round' : 'rounds'}
           </span>
         )}
       </div>
