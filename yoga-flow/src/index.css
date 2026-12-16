@@ -9,3 +9,135 @@ body {
   background-color: #faf9f6;
   color: #333;
 }
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: #e9ede7;
+  padding: 20px 16px;
+  transition: width 0.25s ease;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.sidebar.open {
+  width: 260px;
+}
+
+.sidebar.collapsed {
+  width: 65px;
+}
+
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.sidebar-header h2 {
+  font-size: 20px;
+}
+
+.sidebar button {
+  cursor: pointer;
+}
+
+.sidebar-header button {
+  border: none;
+  background: transparent;
+  font-size: 22px;
+}
+
+.new-flow-button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #647c65;
+  color: white;
+  margin-bottom: 30px;
+}
+
+.saved-flows h3 {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 12px;
+}
+
+.saved-flow-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+  border-radius: 6px;
+}
+
+.saved-flow-item.active {
+  background: #d5ded2;
+}
+
+.flow-select-button {
+  flex: 1;
+  text-align: left;
+  padding: 10px;
+  border: none;
+  background: transparent;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.delete-flow-button {
+  border: none;
+  background: transparent;
+  color: #a34d4d;
+  font-size: 20px;
+  padding: 8px;
+}
+
+.empty-flows {
+  font-size: 13px;
+  color: #777;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 40px 24px;
+}
+
+#flow-name {
+  display: block;
+  padding: 10px;
+  margin: 8px 0 16px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  width: 100%;
+  max-width: 400px;
+}
+
+.selected-flow > button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  background: #647c65;
+  color: white;
+  cursor: pointer;
+}
+
+.selected-flow > button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .sidebar.open {
+    width: 200px;
+  }
+
+  .main-content {
+    padding: 24px 16px;
+  }
+}

@@ -11,3 +11,9 @@ export type FlowPose = {
   poseId: string;
   duration: number;
 };
+
+export type YogaFlow = {
+  id: string;
+  name: string;
+  poses: FlowPose[];
+};
