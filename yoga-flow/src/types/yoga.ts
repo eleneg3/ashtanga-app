@@ -7,6 +7,7 @@ export type YogaPose = {
 };
 
 export type FlowPose = {
+  id: string;
   poseId: string;
   duration: number;
 };

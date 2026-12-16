@@ -1,34 +1,86 @@
 import { useState } from 'react';
+
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  KeyboardSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+
+import type { DragEndEvent } from '@dnd-kit/core';
+
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+  sortableKeyboardCoordinates,
+  arrayMove,
+} from '@dnd-kit/sortable';
+
 import './App.css';
 
 import { poses } from './data/poses';
 import PoseCard from './components/PoseCard';
+import FlowPoseItem from './components/flowPoseItem';
 
 import type { YogaPose, FlowPose } from './types/yoga';
 
 function App() {
   const [selectedPoses, setSelectedPoses] = useState<FlowPose[]>([]);
 
-  function handleSelectPose(pose: YogaPose) {
-    const isAlreadySelected = selectedPoses.some(
-      (selectedPose) => selectedPose.poseId === pose.id
-    );
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 5,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
-    if (isAlreadySelected) {
-      setSelectedPoses((currentPoses) =>
-        currentPoses.filter(
-          (selectedPose) => selectedPose.poseId !== pose.id
-        )
-      );
-    } else {
-      setSelectedPoses((currentPoses) => [
-        ...currentPoses,
-        {
-          poseId: pose.id,
-          duration: 30,
-        },
-      ]);
+  function handleSelectPose(pose: YogaPose) {
+    const newFlowPose: FlowPose = {
+      id: crypto.randomUUID(),
+      poseId: pose.id,
+      duration: 30,
+    };
+
+    setSelectedPoses((currentPoses) => [
+      ...currentPoses,
+      newFlowPose,
+    ]);
+  }
+
+  function handleRemovePose(id: string) {
+    setSelectedPoses((currentPoses) =>
+      currentPoses.filter((pose) => pose.id !== id)
+    );
+  }
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+
+    if (!over || active.id === over.id) {
+      return;
     }
+
+    setSelectedPoses((currentPoses) => {
+      const oldIndex = currentPoses.findIndex(
+        (pose) => pose.id === active.id
+      );
+
+      const newIndex = currentPoses.findIndex(
+        (pose) => pose.id === over.id
+      );
+
+      if (oldIndex === -1 || newIndex === -1) {
+        return currentPoses;
+      }
+
+      return arrayMove(currentPoses, oldIndex, newIndex);
+    });
   }
 
   return (
@@ -42,20 +94,13 @@ function App() {
         <h2>Yoga poses</h2>
 
         <div className="pose-grid">
-          {poses.map((pose) => {
-            const isSelected = selectedPoses.some(
-              (selectedPose) => selectedPose.poseId === pose.id
-            );
-
-            return (
-              <PoseCard
-                key={pose.id}
-                pose={pose}
-                isSelected={isSelected}
-                onSelect={handleSelectPose}
-              />
-            );
-          })}
+          {poses.map((pose) => (
+            <PoseCard
+              key={pose.id}
+              pose={pose}
+              onSelect={handleSelectPose}
+            />
+          ))}
         </div>
       </section>
 
@@ -65,21 +110,35 @@ function App() {
         {selectedPoses.length === 0 ? (
           <p>You haven't selected any poses yet.</p>
         ) : (
-          <ul>
-            {selectedPoses.map((selectedPose) => {
-              const pose = poses.find(
-                (item) => item.id === selectedPose.poseId
-              );
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={selectedPoses.map((pose) => pose.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              <ul className="flow-list">
+                {selectedPoses.map((flowPose) => {
+                  const pose = poses.find(
+                    (item) => item.id === flowPose.poseId
+                  );
 
-              if (!pose) return null;
+                  if (!pose) return null;
 
-              return (
-                <li key={selectedPose.poseId}>
-                  {pose.name} - {selectedPose.duration} seconds
-                </li>
-              );
-            })}
-          </ul>
+                  return (
+                    <FlowPoseItem
+                      key={flowPose.id}
+                      flowPose={flowPose}
+                      pose={pose}
+                      onRemove={handleRemovePose}
+                    />
+                  );
+                })}
+              </ul>
+            </SortableContext>
+          </DndContext>
         )}
       </section>
     </div>

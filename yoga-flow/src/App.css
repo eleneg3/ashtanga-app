@@ -103,3 +103,54 @@ h1 {
 .selected-flow li {
   margin-bottom: 12px;
 }
+
+.flow-list {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.flow-pose-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: #faf9f6;
+  border: 1px solid #eaeaea;
+  border-radius: 8px;
+}
+
+.drag-handle {
+  cursor: grab;
+  border: none;
+  background: transparent;
+  font-size: 24px;
+  color: #647c65;
+  touch-action: none;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.flow-pose-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.flow-pose-info span {
+  font-size: 13px;
+  color: #666;
+}
+
+.remove-button {
+  border: none;
+  background: transparent;
+  color: #a34d4d;
+  cursor: pointer;
+}
