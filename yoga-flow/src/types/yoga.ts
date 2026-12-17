@@ -20,6 +20,14 @@ export type PosePractice = {
     | null;
 };
 
+export type PracticeStep = {
+  poseId: string;
+  action: 'enter' | 'hold' | 'switch-sides' | 'exit';
+  side: 'right' | 'left' | 'center' | null;
+  breaths: number | null;
+  transition?: PosePractice['exitTransition'];
+};
+
 export type FlowPose = {
   id: string;
   poseId: string;
