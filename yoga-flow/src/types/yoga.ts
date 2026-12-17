@@ -6,6 +6,20 @@ export type YogaPose = {
   imageUrl: string;
 };
 
+export type PosePractice = {
+  poseId: string;
+  sides: 'center' | 'both';
+  entryBreaths: number;
+  holdBreaths: number;
+  transitionBetweenSidesBreaths: number | null;
+  exitTransition:
+    | 'mountain-pose'
+    | 'lift-up'
+    | 'vinyasa'
+    | 'sit-up'
+    | null;
+};
+
 export type FlowPose = {
   id: string;
   poseId: string;
