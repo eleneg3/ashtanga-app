@@ -24,6 +24,8 @@ import { poses } from './data/poses';
 import { sequences } from './data/sequences';
 import { practiceTemplates } from './data/practiceTemplates';
 import { transitions } from './data/transitions';
+import { generateFlowSteps } from './utils/flowStepGenerator';
+import { usePracticePlayer } from './hooks/usePracticePlayer';
 
 import PoseCard from './components/PoseCard';
 import FlowItemCard from './components/FlowItemCard';
@@ -59,6 +61,9 @@ function App() {
       coordinateGetter: sortableKeyboardCoordinates,
     })
   );
+
+  const generatedSteps = generateFlowSteps(selectedItems);
+  const player = usePracticePlayer(generatedSteps);
 
   function handleSelectPose(pose: YogaPose) {
     const newItem: FlowPoseItem = {
@@ -235,6 +240,8 @@ function App() {
     setFlowName(template.name);
     setCurrentFlowId(null);
   }
+  
+  const currentStep = player.currentStep;
 
   return (
     <div className="app-layout">
@@ -305,6 +312,147 @@ function App() {
           >
             Save flow
           </button>
+        </section>
+
+        <section className="practice-player">
+          <h2>Practice</h2>
+          <p>Follow your flow one step at a time.</p>
+
+          {generatedSteps.length === 0 ? (
+            <p>Add poses or sequences to your flow to begin.</p>
+          ) : (
+            <>
+              {currentStep ? (
+                <div className="current-practice-step">
+                  <p>
+                    Step {(player.currentStepIndex ?? 0) + 1} of {player.totalSteps}
+                  </p>
+
+                  {currentStep.type === 'pose-practice' && (
+                    <>
+                      <h3>
+                        {poses.find(
+                          (pose) => pose.id === currentStep!.step.poseId
+                        )?.name ?? currentStep.step.poseId}
+                      </h3>
+
+                      <p>
+                        Action: {currentStep.step.action}
+                      </p>
+
+                      {currentStep.step.side && (
+                        <p>Side: {currentStep.step.side}</p>
+                      )}
+
+                      {currentStep.step.transition && (
+                        <p>
+                          Transition: {currentStep.step.transition}
+                        </p>
+                      )}
+                    </>
+                  )}
+
+                  {currentStep.type === 'unconfigured-pose' && (
+                    <>
+                      <h3>
+                        {poses.find(
+                          (pose) => pose.id === currentStep!.poseId
+                        )?.name ?? currentStep.poseId}
+                      </h3>
+                      <p>Standard breathing settings</p>
+                    </>
+                  )}
+
+                  {currentStep.type === 'sequence-movement' && (
+                    <>
+                      <h3>
+                        {poses.find(
+                          (pose) => pose.id === currentStep!.poseId
+                        )?.name ?? currentStep.poseId}
+                      </h3>
+
+                      <p>
+                        {currentStep.sourceType === 'transition'
+                          ? 'Transition'
+                          : 'Sequence'}
+                        {' · '}
+                        Repetition {currentStep.repetition}
+                      </p>
+                    </>
+                  )}
+
+                  {player.phase !== 'idle' && (
+                    <div className="breathing-display">
+                      <h2>
+                        {player.phase === 'complete'
+                          ? 'Step complete'
+                          : player.phase.toUpperCase()}
+                      </h2>
+
+                      {player.phase !== 'complete' && (
+                        <h1>{player.remainingSeconds}s</h1>
+                      )}
+
+                      <p>
+                        Breath {player.currentBreath} of {player.totalBreaths}
+                      </p>
+                    </div>
+                  )}
+
+                  {currentStep?.type === 'pose-practice' &&
+                    currentStep.step.breaths === null && (
+                      <p>Follow the transition instructions.</p>
+                    )}
+                </div>
+              ) : (
+                <p>
+                  {player.isFinished
+                    ? 'Practice complete! Well done.'
+                    : 'Your practice is ready.'}
+                </p>
+              )}
+
+              <div className="practice-controls">
+                {!player.currentStep && !player.isFinished && (
+                  <button onClick={player.startPractice}>
+                    Start practice
+                  </button>
+                )}
+
+                {player.currentStep && (
+                  <>
+                    {player.isRunning ? (
+                      <button onClick={player.pause}>Pause</button>
+                    ) : (
+                      <button
+                        onClick={player.resume}
+                        disabled={
+                          player.phase === 'complete' ||
+                          player.phase === 'idle'
+                        }
+                      >
+                        Resume
+                      </button>
+                    )}
+
+                    <button onClick={player.nextStep}>
+                      Next step
+                    </button>
+
+                    <button onClick={player.resetPractice}>
+                      Reset
+                    </button>
+                  </>
+                )}
+
+                {player.isFinished && (
+                  <button onClick={player.startPractice}>
+                    Practice again
+                  </button>
+                )}
+              </div>
+            </>
+          )}
         </section>
 
         <section className="transition-library">
