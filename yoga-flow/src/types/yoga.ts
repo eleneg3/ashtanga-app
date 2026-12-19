@@ -28,6 +28,32 @@ export type PracticeStep = {
   transition?: PosePractice['exitTransition'];
 };
 
+export type GeneratedFlowStep =
+  | {
+      id: string;
+      type: 'pose-practice';
+      flowItemId: string;
+      step: PracticeStep;
+    }
+  | {
+      id: string;
+      type: 'unconfigured-pose';
+      flowItemId: string;
+      poseId: string;
+      breathing: BreathingSettings;
+    }
+  | {
+      id: string;
+      type: 'sequence-movement';
+      flowItemId: string;
+      sourceType: 'sequence' | 'transition';
+      sourceId: string;
+      repetition: number;
+      movementIndex: number;
+      poseId: string;
+      breathing: BreathingSettings;
+    };
+
 export type FlowPose = {
   id: string;
   poseId: string;
