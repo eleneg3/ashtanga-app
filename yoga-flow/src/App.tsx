@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import {
   DndContext,
@@ -62,7 +62,10 @@ function App() {
     })
   );
 
-  const generatedSteps = generateFlowSteps(selectedItems);
+  const generatedSteps = useMemo(
+    () => generateFlowSteps(selectedItems),
+    [selectedItems]
+  );
   const player = usePracticePlayer(generatedSteps);
 
   function handleSelectPose(pose: YogaPose) {

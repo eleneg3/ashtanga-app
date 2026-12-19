@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { GeneratedFlowStep } from '../types/yoga';
 import { useBreathingTimer } from './useBreathingTimer';
 
@@ -78,6 +78,28 @@ export function usePracticePlayer(steps: GeneratedFlowStep[]) {
     setCurrentStepIndex(nextIndex);
     startStep(nextIndex);
   }
+
+  useEffect(() => {
+    if (timer.phase !== 'complete' || currentStepIndex === null) {
+        return;
+    }
+
+    const timeout = window.setTimeout(() => {
+        const nextIndex = currentStepIndex + 1;
+
+        if (nextIndex >= steps.length) {
+            timer.reset();
+            setCurrentStepIndex(null);
+            setIsFinished(true);
+            return;
+        }
+
+        setCurrentStepIndex(nextIndex);
+        startStep(nextIndex);
+    }, 0);
+
+    return () => window.clearTimeout(timeout);
+    }, [timer.phase, currentStepIndex, steps]);
 
   function resetPractice() {
     timer.reset();
