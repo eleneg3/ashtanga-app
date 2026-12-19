@@ -43,6 +43,7 @@ export function generateFlowSteps(
           type: 'pose-practice',
           flowItemId: item.id,
           step,
+          breathing: item.breathing,
         });
       });
 

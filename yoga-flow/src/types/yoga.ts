@@ -34,6 +34,7 @@ export type GeneratedFlowStep =
       type: 'pose-practice';
       flowItemId: string;
       step: PracticeStep;
+      breathing: BreathingSettings;
     }
   | {
       id: string;
