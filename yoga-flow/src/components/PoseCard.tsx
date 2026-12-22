@@ -13,9 +13,13 @@ function PoseCard({ pose, onSelect }: PoseCardProps) {
       <div className="pose-card-info">
         <h3>{pose.name}</h3>
         <p className="sanskrit-name">{pose.sanskritName}</p>
-        <p>{pose.description}</p>
+        <p className="pose-description">{pose.description}</p>
 
-        <button onClick={() => onSelect(pose)}>
+        <button
+          type="button"
+          className="add-to-flow-button"
+          onClick={() => onSelect(pose)}
+        >
           Add to flow
         </button>
       </div>
