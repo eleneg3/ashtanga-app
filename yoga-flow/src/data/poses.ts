@@ -85,4 +85,18 @@ export const poses: YogaPose[] = [
     description: 'A backbend that opens the chest and strengthens the arms.',
     imageUrl: '/poses/upward-facing-dog.png',
   },
+  {
+    id: 'chair-pose',
+    name: 'Chair Pose',
+    sanskritName: 'Utkatasana',
+    description: 'A standing squat that strengthens the legs and engages the core.',
+    imageUrl: '/poses/chair-pose.png',
+  },
+  {
+    id: 'warrior-one',
+    name: 'Warrior I',
+    sanskritName: 'Virabhadrasana I',
+    description: 'A standing pose that strengthens the legs and opens the hips and chest.',
+    imageUrl: '/poses/warrior-one.png',
+  },
 ];
