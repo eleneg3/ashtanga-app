@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { BreathingDirection } from '../types/yoga';
 
 export type BreathingPhase =
   | 'idle'
@@ -13,29 +14,40 @@ export function useBreathingTimer() {
   const [totalBreaths, setTotalBreaths] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
 
-  const [inhaleSeconds, setInhaleSeconds] = useState(4);
-  const [exhaleSeconds, setExhaleSeconds] = useState(4);
+  const [seconds, setSeconds] = useState(4);
+  const [breathingDirection, setBreathingDirection] =
+    useState<BreathingDirection>('hold');
 
   useEffect(() => {
     if (!isRunning) return;
 
-    const timer = window.setTimeout(() => {
+    const timeout = window.setTimeout(() => {
       if (remainingSeconds > 1) {
-        setRemainingSeconds((seconds) => seconds - 1);
+        setRemainingSeconds((value) => value - 1);
         return;
       }
 
+      // A single inhale or exhale movement finishes here.
+      if (breathingDirection !== 'hold') {
+        setPhase('complete');
+        setRemainingSeconds(0);
+        setIsRunning(false);
+        return;
+      }
+
+      // Complete the inhale and begin the exhale.
       if (phase === 'inhale') {
         setPhase('exhale');
-        setRemainingSeconds(exhaleSeconds);
+        setRemainingSeconds(seconds);
         return;
       }
 
+      // Complete the exhale.
       if (phase === 'exhale') {
         if (currentBreath < totalBreaths) {
-          setCurrentBreath((breath) => breath + 1);
+          setCurrentBreath((value) => value + 1);
           setPhase('inhale');
-          setRemainingSeconds(inhaleSeconds);
+          setRemainingSeconds(seconds);
         } else {
           setPhase('complete');
           setRemainingSeconds(0);
@@ -44,30 +56,31 @@ export function useBreathingTimer() {
       }
     }, 1000);
 
-    return () => window.clearTimeout(timer);
+    return () => window.clearTimeout(timeout);
   }, [
     isRunning,
     phase,
     remainingSeconds,
     currentBreath,
     totalBreaths,
-    inhaleSeconds,
-    exhaleSeconds,
+    seconds,
+    breathingDirection,
   ]);
 
   function start(
-    breaths: number,
-    inhale: number,
-    exhale: number
+    direction: BreathingDirection,
+    cycles: number,
+    duration: number
   ) {
-    if (breaths <= 0 || inhale <= 0 || exhale <= 0) return;
+    if (cycles <= 0 || duration <= 0) return;
 
-    setTotalBreaths(breaths);
+    setBreathingDirection(direction);
+    setSeconds(duration);
+    setTotalBreaths(direction === 'hold' ? cycles : 1);
     setCurrentBreath(1);
-    setInhaleSeconds(inhale);
-    setExhaleSeconds(exhale);
-    setPhase('inhale');
-    setRemainingSeconds(inhale);
+
+    setPhase(direction === 'exhale' ? 'exhale' : 'inhale');
+    setRemainingSeconds(duration);
     setIsRunning(true);
   }
 

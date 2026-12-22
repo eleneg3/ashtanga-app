@@ -1,8 +1,7 @@
 import type { YogaTransition } from '../types/yoga';
 
-const oneBreath = {
-  inhaleSeconds: 4,
-  exhaleSeconds: 4,
+const movementBreath = {
+  seconds: 4,
   cycles: 1,
 };
 
@@ -13,9 +12,18 @@ export const transitions: YogaTransition[] = [
     description: 'A flowing transition through Chaturanga, Upward-Facing Dog and Downward-Facing Dog.',
     imageUrl: '/poses/full-vinyasa.png',
     steps: [
-      { poseId: 'chaturanga', breathing: { ...oneBreath } },
-      { poseId: 'upward-facing-dog', breathing: { ...oneBreath } },
-      { poseId: 'downward-dog', breathing: { ...oneBreath } },
+      {
+        poseId: 'chaturanga',
+        breathing: { direction: 'exhale', ...movementBreath },
+      },
+      {
+        poseId: 'upward-facing-dog',
+        breathing: { direction: 'inhale', ...movementBreath },
+      },
+      {
+        poseId: 'downward-dog',
+        breathing: { direction: 'exhale', ...movementBreath },
+      },
     ],
   },
   {
@@ -24,8 +32,14 @@ export const transitions: YogaTransition[] = [
     description: 'A shorter vinyasa transition.',
     imageUrl: '/poses/half-vinyasa.png',
     steps: [
-      { poseId: 'chaturanga', breathing: { ...oneBreath } },
-      { poseId: 'upward-facing-dog', breathing: { ...oneBreath } },
+      {
+        poseId: 'chaturanga',
+        breathing: { direction: 'exhale', ...movementBreath },
+      },
+      {
+        poseId: 'upward-facing-dog',
+        breathing: { direction: 'inhale', ...movementBreath },
+      },
     ],
   },
   {
@@ -34,7 +48,10 @@ export const transitions: YogaTransition[] = [
     description: 'Return to the standing starting position.',
     imageUrl: '/poses/mountain-pose.png',
     steps: [
-      { poseId: 'mountain-pose', breathing: { ...oneBreath } },
+      {
+        poseId: 'mountain-pose',
+        breathing: { direction: 'inhale', ...movementBreath },
+      },
     ],
   },
 ];

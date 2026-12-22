@@ -68,9 +68,10 @@ export type YogaFlow = {
 };
 
 // Settings for one pose's breathing rhythm
+export type BreathingDirection = 'inhale' | 'exhale' | 'hold';
 export type BreathingSettings = {
-  inhaleSeconds: number;
-  exhaleSeconds: number;
+  direction: BreathingDirection;
+  seconds: number;
   cycles: number;
 };
 

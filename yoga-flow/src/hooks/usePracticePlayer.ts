@@ -24,11 +24,7 @@ export function usePracticePlayer(steps: GeneratedFlowStep[]) {
       const { breaths } = step.step;
 
       if (breaths !== null) {
-        timer.start(
-          breaths,
-          step.breathing.inhaleSeconds,
-          step.breathing.exhaleSeconds
-        );
+        timer.start('hold', breaths, step.breathing.seconds);
       } else {
         timer.reset();
       }
@@ -36,21 +32,10 @@ export function usePracticePlayer(steps: GeneratedFlowStep[]) {
       return;
     }
 
-    if (step.type === 'unconfigured-pose') {
-      timer.start(
-        step.breathing.cycles,
-        step.breathing.inhaleSeconds,
-        step.breathing.exhaleSeconds
-      );
-
-      return;
-    }
-
-    // Sequence and transition movements
     timer.start(
+      step.breathing.direction,
       step.breathing.cycles,
-      step.breathing.inhaleSeconds,
-      step.breathing.exhaleSeconds
+      step.breathing.seconds
     );
   }
 
@@ -81,25 +66,25 @@ export function usePracticePlayer(steps: GeneratedFlowStep[]) {
 
   useEffect(() => {
     if (timer.phase !== 'complete' || currentStepIndex === null) {
-        return;
+      return;
     }
 
     const timeout = window.setTimeout(() => {
-        const nextIndex = currentStepIndex + 1;
+      const nextIndex = currentStepIndex + 1;
 
-        if (nextIndex >= steps.length) {
-            timer.reset();
-            setCurrentStepIndex(null);
-            setIsFinished(true);
-            return;
-        }
+      if (nextIndex >= steps.length) {
+        timer.reset();
+        setCurrentStepIndex(null);
+        setIsFinished(true);
+        return;
+      }
 
-        setCurrentStepIndex(nextIndex);
-        startStep(nextIndex);
+      setCurrentStepIndex(nextIndex);
+      startStep(nextIndex);
     }, 0);
 
     return () => window.clearTimeout(timeout);
-    }, [timer.phase, currentStepIndex, steps]);
+  }, [timer.phase, currentStepIndex, steps]);
 
   function resetPractice() {
     timer.reset();

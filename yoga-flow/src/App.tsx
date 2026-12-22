@@ -74,8 +74,8 @@ function App() {
       type: 'pose',
       poseId: pose.id,
       breathing: {
-        inhaleSeconds: 4,
-        exhaleSeconds: 4,
+        direction: 'hold',
+        seconds: 4,
         cycles: 1,
       },
     };
