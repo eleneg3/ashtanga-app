@@ -281,4 +281,32 @@ export const poses: YogaPose[] = [
     description: 'A seated balancing posture that strengthens the abdominal muscles.',
     imageUrl: '/poses/boat-pose.png',
   },
+  {
+    id: 'seated-lotus-fold',
+    name: 'Seated Lotus Fold',
+    sanskritName: 'Yoga Mudra',
+    description: 'A seated forward-folding posture in lotus.',
+    imageUrl: '/poses/seated-lotus-fold.png',
+  },
+  {
+    id: 'full-lotus-pose',
+    name: 'Full Lotus',
+    sanskritName: 'Padmasana',
+    description: 'A seated meditation posture with the feet resting on opposite thighs.',
+    imageUrl: '/poses/full-lotus-pose.png',
+  },
+  {
+    id: 'scale-pose',
+    name: 'Scale Pose',
+    sanskritName: 'Tolasana',
+    description: 'A balancing posture performed by lifting the body from lotus.',
+    imageUrl: '/poses/scale-pose.png',
+  },
+  {
+    id: 'corpse-pose',
+    name: 'Corpse Pose',
+    sanskritName: 'Savasana',
+    description: 'A final resting posture performed lying on the back.',
+    imageUrl: '/poses/corpse-pose.png',
+  },
 ];
