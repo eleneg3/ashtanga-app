@@ -438,6 +438,10 @@ function App() {
                       </button>
                     )}
 
+                    <button onClick={player.repeatStep}>
+                      Repeat step
+                    </button>
+
                     <button onClick={player.nextStep}>
                       Next step
                     </button>

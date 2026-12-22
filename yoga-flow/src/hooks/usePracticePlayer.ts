@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GeneratedFlowStep } from '../types/yoga';
 import { useBreathingTimer } from './useBreathingTimer';
+import { poses } from '../data/poses';
 
 export function usePracticePlayer(steps: GeneratedFlowStep[]) {
   const timer = useBreathingTimer();
@@ -9,11 +10,77 @@ export function usePracticePlayer(steps: GeneratedFlowStep[]) {
     useState<number | null>(null);
 
   const [isFinished, setIsFinished] = useState(false);
+  const [announcementVersion, setAnnouncementVersion] = useState(0);
 
   const currentStep =
     currentStepIndex !== null
       ? steps[currentStepIndex] ?? null
       : null;
+
+  useEffect(() => {
+    if (!currentStep || !('speechSynthesis' in window)) {
+      return;
+    }
+
+    let announcement = '';
+
+    if (currentStep.type === 'pose-practice') {
+      const { step } = currentStep;
+
+      // Only announce when entering a pose.
+      if (step.action === 'enter') {
+        if (timer.phase !== 'inhale' || !timer.isRunning) return;
+
+        const side = step.side ? `, ${step.side} side` : '';
+        announcement = `${poses.find((p) => p.id === step.poseId)?.name ?? ''}${side}, inhale`;
+      }
+
+      // Announce the movement to the second side.
+      else if (step.action === 'switch-sides') {
+        if (timer.phase !== 'inhale' || !timer.isRunning) return;
+
+        announcement = `Move to the other side`;
+      }
+
+      // Announce when leaving the pose.
+      else if (step.action === 'exit') {
+        const pose = poses.find((p) => p.id === step.poseId);
+        announcement = `${pose?.name ?? 'Pose'}, release`;
+      }
+
+      // No announcements during holds.
+      else {
+        return;
+      }
+    } else {
+      // Keep the existing behavior for sequences and transitions.
+      if (
+        !timer.isRunning ||
+        (timer.phase !== 'inhale' && timer.phase !== 'exhale')
+      ) {
+        return;
+      }
+
+      const poseId = currentStep.poseId;
+      const pose = poses.find((p) => p.id === poseId);
+
+      if (!pose) return;
+
+      announcement = `${pose.name}. ${timer.phase}.`;
+    }
+
+    if (!announcement) return;
+
+    const utterance = new SpeechSynthesisUtterance(announcement);
+    utterance.rate = 0.9;
+
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+
+    return () => {
+      window.speechSynthesis.cancel();
+    };
+}, [currentStep, timer.phase, timer.isRunning, announcementVersion]);
 
   function startStep(index: number) {
     const step = steps[index];
@@ -64,6 +131,14 @@ export function usePracticePlayer(steps: GeneratedFlowStep[]) {
     startStep(nextIndex);
   }
 
+  function repeatStep() {
+    if (currentStepIndex === null) return;
+
+    timer.reset();
+    startStep(currentStepIndex);
+    setAnnouncementVersion((version) => version + 1);
+  }
+
   useEffect(() => {
     if (timer.phase !== 'complete' || currentStepIndex === null) {
       return;
@@ -95,6 +170,7 @@ export function usePracticePlayer(steps: GeneratedFlowStep[]) {
   return {
     currentStep,
     currentStepIndex,
+    repeatStep,
     totalSteps: steps.length,
     isFinished,
 
