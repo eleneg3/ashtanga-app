@@ -95,6 +95,7 @@ function App() {
   const [flowName, setFlowName] = useState('My new flow');
 
   const [isFlowModalOpen, setIsFlowModalOpen] = useState(false);
+  const [isPracticeReadyModalOpen, setIsPracticeReadyModalOpen] = useState(false);
   const [isPracticeModalOpen, setIsPracticeModalOpen] = useState(false);
 
   const sensors = useSensors(
@@ -112,6 +113,31 @@ function App() {
   );
 
   const player = usePracticePlayer(generatedSteps);
+
+  const estimatedDurationSeconds = useMemo(() => {
+    return generatedSteps.reduce((total, step) => {
+      if (step.type === 'pose-practice') {
+        return total + (step.step.breaths ?? 0) * step.breathing.seconds;
+      }
+
+      return total + step.breathing.cycles * step.breathing.seconds;
+    }, 0);
+  }, [generatedSteps]);
+
+  function formatDuration(seconds: number) {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+
+    if (minutes === 0) {
+      return `${remainingSeconds} sec`;
+    }
+
+    if (remainingSeconds === 0) {
+      return `${minutes} min`;
+    }
+
+    return `${minutes} min ${remainingSeconds} sec`;
+  }
 
   const orderedPoses = useMemo(() => {
     const ordered = poseOrder
@@ -246,11 +272,6 @@ function App() {
     setIsFlowModalOpen(true);
   }
 
-  function handleNewFlow() {
-    clearEditor();
-    setIsFlowModalOpen(true);
-  }
-
   function handleDeleteFlow(id: string) {
     setSavedFlows((current) =>
       current.filter((flow) => flow.id !== id)
@@ -261,7 +282,7 @@ function App() {
     }
   }
 
-  function handleLoadTemplate(template: PracticeTemplate) {
+  function handleLoadTemplateItems(template: PracticeTemplate) {
     const items: FlowItem[] = template.items.map((item): FlowItem => {
       if (item.type === 'pose') {
         return {
@@ -298,6 +319,10 @@ function App() {
     setSelectedItems(items);
     setFlowName(template.name);
     setCurrentFlowId(null);
+  }
+
+  function handleLoadTemplate(template: PracticeTemplate) {
+    handleLoadTemplateItems(template);
     setIsFlowModalOpen(true);
   }
 
@@ -306,58 +331,27 @@ function App() {
     setFlowName(flow.name);
     setCurrentFlowId(flow.id);
 
-    setIsFlowModalOpen(false);
-    setIsPracticeModalOpen(true);
+    setIsPracticeReadyModalOpen(true);
   }
 
   function handleStartTemplate(template: PracticeTemplate) {
-    const items: FlowItem[] = template.items.map((item): FlowItem => {
-      if (item.type === 'pose') {
-        return {
-          id: crypto.randomUUID(),
-          type: 'pose',
-          poseId: item.poseId,
-          breathing: { ...item.breathing },
-        };
-      }
-
-      const sequence = sequences.find(
-        (sequence) => sequence.id === item.sequenceId
-      );
-
-      if (!sequence) {
-        throw new Error(`Sequence not found: ${item.sequenceId}`);
-      }
-
-      return {
-        id: crypto.randomUUID(),
-        type: 'sequence',
-        sourceType: 'sequence',
-        sourceId: item.sequenceId,
-        sequenceId: item.sequenceId,
-        repetitions: item.repetitions,
-        steps: sequence.steps.map((step) => ({
-          ...step,
-          id: crypto.randomUUID(),
-          breathing: { ...step.breathing },
-        })),
-      };
-    });
-
-    setSelectedItems(items);
-    setFlowName(template.name);
-    setCurrentFlowId(null);
-
-    setIsFlowModalOpen(false);
-    setIsPracticeModalOpen(true);
+    handleLoadTemplateItems(template);
+    setIsPracticeReadyModalOpen(true);
   }
 
   function handleStartPractice() {
     if (generatedSteps.length === 0) return;
 
+    setIsPracticeReadyModalOpen(false);
     setIsFlowModalOpen(false);
     setIsPracticeModalOpen(true);
+
     player.startPractice();
+  }
+
+  function handleEditReadyFlow() {
+    setIsPracticeReadyModalOpen(false);
+    setIsFlowModalOpen(true);
   }
 
   function handleClosePractice() {
@@ -484,8 +478,12 @@ function App() {
             </button>
 
             <h2 id="flow-modal-title">Your Flow 🪷</h2>
-            <p>{selectedItems.length} items in your practice</p>
-
+            <div className="flow-summary">
+              <p>{selectedItems.length} items in your practice</p>
+              <p className="estimated-duration">
+                Estimated duration: <strong>{formatDuration(estimatedDurationSeconds)}</strong>
+              </p>
+            </div>
             <label htmlFor="flow-name">Flow name</label>
             <input
               id="flow-name"
@@ -545,6 +543,53 @@ function App() {
                 type="button"
                 onClick={handleStartPractice}
                 disabled={selectedItems.length === 0}
+              >
+                Start practice
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {isPracticeReadyModalOpen && (
+        <div className="modal-backdrop">
+          <section
+            className="modal practice-ready-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="practice-ready-title"
+          >
+            <button
+              type="button"
+              className="modal-close"
+              onClick={() => setIsPracticeReadyModalOpen(false)}
+              aria-label="Close"
+            >
+              ×
+            </button>
+
+            <h2 id="practice-ready-title">Your Practice Is Ready 🪷</h2>
+
+            <h3>{flowName}</h3>
+
+            <div className="ready-duration">
+              <span>Estimated practice time</span>
+              <strong>{formatDuration(estimatedDurationSeconds)}</strong>
+            </div>
+
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={handleEditReadyFlow}
+              >
+                Edit flow
+              </button>
+
+              <button
+                type="button"
+                onClick={handleStartPractice}
+                disabled={generatedSteps.length === 0}
               >
                 Start practice
               </button>
