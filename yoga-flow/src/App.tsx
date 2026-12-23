@@ -361,6 +361,15 @@ function App() {
 
   const currentStep = player.currentStep;
 
+  const currentPoseId =
+    currentStep?.type === 'pose-practice'
+      ? currentStep.step.poseId
+      : currentStep?.poseId;
+
+  const currentPracticePose = poses.find(
+    (pose) => pose.id === currentPoseId
+  );
+
   return (
     <div className="app-layout">
       <Sidebar
@@ -622,6 +631,14 @@ function App() {
                 <p className="practice-progress">
                   Step {(player.currentStepIndex ?? 0) + 1} of {player.totalSteps}
                 </p>
+
+                {currentPracticePose && (
+                  <img
+                    className="practice-pose-image"
+                    src={currentPracticePose.imageUrl}
+                    alt={currentPracticePose.name}
+                  />
+                )}
 
                 {currentStep.type === 'pose-practice' && (
                   <>
