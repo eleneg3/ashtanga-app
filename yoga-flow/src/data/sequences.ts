@@ -5,7 +5,7 @@ export const sequences: YogaSequence[] = [
     id: 'sun-salutation-a',
     name: 'Sun Salutation A',
     description: 'A flowing sequence combining standing poses, forward folds and backbends.',
-    imageUrl: '/poses/sun-salutation-a.png',
+    imageUrl: './poses/sun-salutation-a.png',
     steps: [
       {
         poseId: 'mountain-pose',
@@ -41,7 +41,7 @@ export const sequences: YogaSequence[] = [
     id: 'sun-salutation-b',
     name: 'Sun Salutation B',
     description: 'A flowing sequence incorporating Chair Pose, Sun Salutation movements and Warrior I on both sides.',
-    imageUrl: '/poses/sun-salutation-b.png',
+    imageUrl: './poses/sun-salutation-b.png',
     steps: [
       {
         poseId: 'mountain-pose',
