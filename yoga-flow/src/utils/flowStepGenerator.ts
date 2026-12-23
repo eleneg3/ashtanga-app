@@ -5,7 +5,21 @@ import type {
 } from '../types/yoga';
 
 import { posePractices } from '../data/posePractices';
+import { transitions } from '../data/transitions';
 import { generatePracticeSteps } from './practiceStepGenerator';
+
+const simpleTransitions = {
+  'lift-up': {
+    poseId: 'mountain-pose',
+    direction: 'inhale' as const,
+    seconds: 4,
+  },
+  'sit-up': {
+    poseId: 'staff-pose',
+    direction: 'inhale' as const,
+    seconds: 4,
+  },
+};
 
 export function generateFlowSteps(
   items: FlowItem[],
@@ -14,14 +28,11 @@ export function generateFlowSteps(
   const generatedSteps: GeneratedFlowStep[] = [];
 
   items.forEach((item) => {
-    // Handle individual poses
     if (item.type === 'pose') {
       const practice = practices.find(
         (entry) => entry.poseId === item.poseId
       );
 
-      // If practice instructions don't exist yet,
-      // preserve the pose using its default breathing settings.
       if (!practice) {
         generatedSteps.push({
           id: `${item.id}-unconfigured`,
@@ -30,11 +41,9 @@ export function generateFlowSteps(
           poseId: item.poseId,
           breathing: item.breathing,
         });
-
         return;
       }
 
-      // Generate the detailed practice steps for this pose.
       const poseSteps = generatePracticeSteps(practice);
 
       poseSteps.forEach((step, index) => {
@@ -47,16 +56,60 @@ export function generateFlowSteps(
         });
       });
 
+      // Expand the pose's exit transition into timed movements.
+      if (practice.exitTransition === 'vinyasa' ||
+          practice.exitTransition === 'mountain-pose') {
+        const transitionId =
+          practice.exitTransition === 'vinyasa'
+            ? 'full-vinyasa'
+            : 'return-to-samasthiti';
+
+        const transition = transitions.find(
+          (entry) => entry.id === transitionId
+        );
+
+        transition?.steps.forEach((step, index) => {
+          generatedSteps.push({
+            id: `${item.id}-exit-${transitionId}-${index + 1}`,
+            type: 'sequence-movement',
+            flowItemId: item.id,
+            sourceType: 'transition',
+            sourceId: transitionId,
+            repetition: 1,
+            movementIndex: index + 1,
+            poseId: step.poseId,
+            breathing: step.breathing,
+          });
+        });
+      }
+
+      if (
+        practice.exitTransition === 'lift-up' ||
+        practice.exitTransition === 'sit-up'
+      ) {
+        const movement = simpleTransitions[practice.exitTransition];
+
+        generatedSteps.push({
+          id: `${item.id}-exit-${practice.exitTransition}`,
+          type: 'sequence-movement',
+          flowItemId: item.id,
+          sourceType: 'transition',
+          sourceId: practice.exitTransition,
+          repetition: 1,
+          movementIndex: 1,
+          poseId: movement.poseId,
+          breathing: {
+            direction: movement.direction,
+            seconds: movement.seconds,
+            cycles: 1,
+          },
+        });
+      }
+
       return;
     }
 
-    // Handle sequences and transitions.
-    // Each repetition includes every movement in the sequence.
-    for (
-      let repetition = 1;
-      repetition <= item.repetitions;
-      repetition++
-    ) {
+    for (let repetition = 1; repetition <= item.repetitions; repetition++) {
       item.steps.forEach((step, index) => {
         generatedSteps.push({
           id: `${item.id}-rep-${repetition}-step-${index + 1}`,
