@@ -301,6 +301,57 @@ function App() {
     setIsFlowModalOpen(true);
   }
 
+  function handleStartSavedFlow(flow: YogaFlow) {
+    setSelectedItems(flow.items);
+    setFlowName(flow.name);
+    setCurrentFlowId(flow.id);
+
+    setIsFlowModalOpen(false);
+    setIsPracticeModalOpen(true);
+  }
+
+  function handleStartTemplate(template: PracticeTemplate) {
+    const items: FlowItem[] = template.items.map((item): FlowItem => {
+      if (item.type === 'pose') {
+        return {
+          id: crypto.randomUUID(),
+          type: 'pose',
+          poseId: item.poseId,
+          breathing: { ...item.breathing },
+        };
+      }
+
+      const sequence = sequences.find(
+        (sequence) => sequence.id === item.sequenceId
+      );
+
+      if (!sequence) {
+        throw new Error(`Sequence not found: ${item.sequenceId}`);
+      }
+
+      return {
+        id: crypto.randomUUID(),
+        type: 'sequence',
+        sourceType: 'sequence',
+        sourceId: item.sequenceId,
+        sequenceId: item.sequenceId,
+        repetitions: item.repetitions,
+        steps: sequence.steps.map((step) => ({
+          ...step,
+          id: crypto.randomUUID(),
+          breathing: { ...step.breathing },
+        })),
+      };
+    });
+
+    setSelectedItems(items);
+    setFlowName(template.name);
+    setCurrentFlowId(null);
+
+    setIsFlowModalOpen(false);
+    setIsPracticeModalOpen(true);
+  }
+
   function handleStartPractice() {
     if (generatedSteps.length === 0) return;
 
@@ -324,9 +375,10 @@ function App() {
         isOpen={sidebarOpen}
         currentFlowId={currentFlowId}
         onToggle={() => setSidebarOpen((current) => !current)}
-        onSelect={handleLoadFlow}
-        onSelectTemplate={handleLoadTemplate}
-        onNew={handleNewFlow}
+        onEditFlow={handleLoadFlow}
+        onStartFlow={handleStartSavedFlow}
+        onEditTemplate={handleLoadTemplate}
+        onStartTemplate={handleStartTemplate}
         onDelete={handleDeleteFlow}
       />
 

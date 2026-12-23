@@ -529,3 +529,71 @@ h1 {
     width: 100%;
   }
 }
+
+.saved-flow-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.flow-item-name {
+  width: 100%;
+  text-align: left;
+  font-weight: 500;
+}
+
+.flow-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+/* Reveal actions when hovering over the flow item */
+.saved-flow-item:hover .flow-item-actions,
+.saved-flow-item:focus-within .flow-item-actions {
+  opacity: 1;
+  visibility: visible;
+}
+
+.flow-action-button {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 16px;
+  background: #eee8f5;
+  color: #443653;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.flow-action-button:hover {
+  background: #ded2eb;
+}
+
+.start-flow-button {
+  background: #dcd1eb;
+  font-weight: 600;
+}
+
+.delete-flow-button {
+  border: none;
+  background: transparent;
+  color: #a35b5b;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+@media (hover: none) {
+  .flow-item-actions {
+    opacity: 1;
+    visibility: visible;
+  }
+}
