@@ -262,14 +262,14 @@ export const poses: YogaPose[] = [
   },
   {
     id: 'marichyasana',
-    name: 'Marichyasana A and B',
+    name: 'Marichyasana A',
     sanskritName: 'Marichyasana',
     description: 'Seated forward-folding and binding variations dedicated to the sage Marichi.',
     imageUrl: './poses/marichyasana.png',
   },
   {
     id: 'marichyasana-revolved',
-    name: 'Marichyasana C and D',
+    name: 'Marichyasana C',
     sanskritName: 'Marichyasana',
     description: 'Seated twisting and binding variations dedicated to the sage Marichi.',
     imageUrl: './poses/marichyasana-revolved.png',
