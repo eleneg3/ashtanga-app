@@ -33,6 +33,13 @@ export function usePracticePlayer(steps: GeneratedFlowStep[]) {
 
         const side = step.side ? `, ${step.side} side` : '';
         announcement = `${poses.find((p) => p.id === step.poseId)?.name ?? ''}${side}, inhale`;
+      } 
+      
+      else if (step.action === 'hold') {
+        if (timer.phase !== 'inhale' || timer.currentBreath !== 1) return;
+
+        const side = step.side ? `, ${step.side} side` : '';
+        announcement = `${poses.find((p) => p.id === step.poseId)?.name ?? ''}${side}, hold`;
       }
 
       // Announce the movement to the second side.
@@ -66,6 +73,14 @@ export function usePracticePlayer(steps: GeneratedFlowStep[]) {
 
       if (!pose) return;
 
+      if (currentStep.breathing.direction === 'hold') {
+        if (timer.phase !== 'inhale' || timer.currentBreath !== 1) {
+          return;
+        }
+
+        announcement = `${pose.name}. Hold.`;
+      } 
+
       announcement = `${pose.name}. ${timer.phase}.`;
     }
 
@@ -80,7 +95,7 @@ export function usePracticePlayer(steps: GeneratedFlowStep[]) {
     return () => {
       window.speechSynthesis.cancel();
     };
-}, [currentStep, timer.phase, timer.isRunning, announcementVersion]);
+}, [currentStep, timer.phase, timer.isRunning, timer.currentBreath, announcementVersion]);
 
   function startStep(index: number) {
     const step = steps[index];
