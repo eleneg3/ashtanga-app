@@ -56,8 +56,7 @@ export function usePracticePlayer(steps: GeneratedFlowStep[]) {
       // Keep the existing behavior for sequences and transitions.
       if (
         !timer.isRunning ||
-        (timer.phase !== 'inhale' && timer.phase !== 'exhale') ||
-        currentStep.breathing.direction === 'hold'      
+        (timer.phase !== 'inhale' && timer.phase !== 'exhale')
       ) {
         return;
       }
@@ -66,6 +65,16 @@ export function usePracticePlayer(steps: GeneratedFlowStep[]) {
       const pose = poses.find((p) => p.id === poseId);
 
       if (!pose) return;
+
+      if (currentStep.breathing.direction === 'hold') {
+        if (timer.phase !== 'inhale' || timer.currentBreath !== 1) {
+          return;
+        }
+
+        announcement = `${pose.name}. Hold.`;
+      } else {
+        announcement = `${pose.name}. ${timer.phase}.`;
+      }
 
       announcement = `${pose.name}. ${timer.phase}.`;
     }
