@@ -33,6 +33,13 @@ export function usePracticePlayer(steps: GeneratedFlowStep[]) {
 
         const side = step.side ? `, ${step.side} side` : '';
         announcement = `${poses.find((p) => p.id === step.poseId)?.name ?? ''}${side}, inhale`;
+      } 
+      
+      else if (step.action === 'hold') {
+        if (timer.phase !== 'inhale' || timer.currentBreath !== 1) return;
+
+        const side = step.side ? `, ${step.side} side` : '';
+        announcement = `${poses.find((p) => p.id === step.poseId)?.name ?? ''}${side}, hold`;
       }
 
       // Announce the movement to the second side.
