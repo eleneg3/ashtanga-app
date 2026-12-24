@@ -79,9 +79,7 @@ export function usePracticePlayer(steps: GeneratedFlowStep[]) {
         }
 
         announcement = `${pose.name}. Hold.`;
-      } else {
-        announcement = `${pose.name}. ${timer.phase}.`;
-      }
+      } 
 
       announcement = `${pose.name}. ${timer.phase}.`;
     }
@@ -97,7 +95,7 @@ export function usePracticePlayer(steps: GeneratedFlowStep[]) {
     return () => {
       window.speechSynthesis.cancel();
     };
-}, [currentStep, timer.phase, timer.isRunning, announcementVersion]);
+}, [currentStep, timer.phase, timer.isRunning, !timer.isRunning, timer.currentBreath, announcementVersion]);
 
   function startStep(index: number) {
     const step = steps[index];
