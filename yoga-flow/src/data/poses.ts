@@ -64,13 +64,13 @@ export const poses: YogaPose[] = [
     description: 'A half-forward bend that lengthens the spine.',
     imageUrl: './poses/halfway-lift.png',
   },
-  // {
-  //   id: 'plank-pose',
-  //   name: 'Plank Pose',
-  //   sanskritName: 'Phalakasana',
-  //   description: 'A strengthening pose that engages the core.',
-  //   imageUrl: './poses/plank-pose.png',
-  // },
+  {
+    id: 'plank-pose',
+    name: 'Plank Pose',
+    sanskritName: 'Phalakasana',
+    description: 'A strengthening pose that engages the core.',
+    imageUrl: './poses/plank-pose.png',
+  },
   {
     id: 'chaturanga',
     name: 'Four-Limbed Staff Pose',
