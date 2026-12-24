@@ -95,7 +95,7 @@ export function usePracticePlayer(steps: GeneratedFlowStep[]) {
     return () => {
       window.speechSynthesis.cancel();
     };
-}, [currentStep, timer.phase, timer.isRunning, !timer.isRunning, timer.currentBreath, announcementVersion]);
+}, [currentStep, timer.phase, timer.isRunning, timer.currentBreath, announcementVersion]);
 
   function startStep(index: number) {
     const step = steps[index];
