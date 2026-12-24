@@ -13,6 +13,10 @@ export const transitions: YogaTransition[] = [
     imageUrl: '/poses/full-vinyasa.png',
     steps: [
       {
+        poseId: 'plank-pose',
+        breathing: { direction: 'inhale', ...movementBreath },
+      },
+      {
         poseId: 'chaturanga',
         breathing: { direction: 'exhale', ...movementBreath },
       },
@@ -32,6 +36,10 @@ export const transitions: YogaTransition[] = [
     description: 'A shorter vinyasa transition.',
     imageUrl: '/poses/half-vinyasa.png',
     steps: [
+      {
+        poseId: 'plank-pose',
+        breathing: { direction: 'inhale', ...movementBreath },
+      },
       {
         poseId: 'chaturanga',
         breathing: { direction: 'exhale', ...movementBreath },
