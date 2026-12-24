@@ -56,7 +56,8 @@ export function usePracticePlayer(steps: GeneratedFlowStep[]) {
       // Keep the existing behavior for sequences and transitions.
       if (
         !timer.isRunning ||
-        (timer.phase !== 'inhale' && timer.phase !== 'exhale')
+        (timer.phase !== 'inhale' && timer.phase !== 'exhale') ||
+        currentStep.breathing.direction === 'hold'      
       ) {
         return;
       }
