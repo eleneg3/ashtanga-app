@@ -17,7 +17,7 @@ export const poses: YogaPose[] = [
   },
   {
     id: 'warrior-two',
-    name: 'Warrior II',
+    name: 'Warrior 2',
     sanskritName: 'Virabhadrasana II',
     description: 'A standing pose that develops strength and balance.',
     imageUrl: './poses/warrior-two.png',
@@ -94,7 +94,7 @@ export const poses: YogaPose[] = [
   },
   {
     id: 'warrior-one',
-    name: 'Warrior I',
+    name: 'Warrior 1',
     sanskritName: 'Virabhadrasana I',
     description: 'A standing pose that strengthens the legs and opens the hips and chest.',
     imageUrl: './poses/warrior-one.png',
