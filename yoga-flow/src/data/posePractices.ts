@@ -91,7 +91,7 @@ export const posePractices: PosePractice[] = [
   },
   {
     poseId: 'hand-to-big-toe-pose-center',
-    sides: 'center',
+    sides: 'both',
     entryBreaths: 1,
     holdBreaths: 5,
     transitionBetweenSidesBreaths: null,
@@ -99,7 +99,7 @@ export const posePractices: PosePractice[] = [
   },
   {
     poseId: 'hand-to-big-toe-pose-side',
-    sides: 'center',
+    sides: 'both',
     entryBreaths: 1,
     holdBreaths: 5,
     transitionBetweenSidesBreaths: null,
@@ -107,7 +107,7 @@ export const posePractices: PosePractice[] = [
   },
   {
     poseId: 'hand-to-big-toe-pose-handsless',
-    sides: 'center',
+    sides: 'both',
     entryBreaths: 1,
     holdBreaths: 5,
     transitionBetweenSidesBreaths: null,
@@ -115,7 +115,7 @@ export const posePractices: PosePractice[] = [
   },
   {
     poseId: 'half-bound-standing-lotus',
-    sides: 'center',
+    sides: 'both',
     entryBreaths: 1,
     holdBreaths: 5,
     transitionBetweenSidesBreaths: null,
