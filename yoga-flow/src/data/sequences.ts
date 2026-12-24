@@ -33,6 +33,10 @@ export const sequences: YogaSequence[] = [
       },
       {
         poseId: 'downward-dog',
+        breathing: { direction: 'exhale', seconds: 4, cycles: 1 },
+      },
+      {
+        poseId: 'downward-dog',
         breathing: { direction: 'hold', seconds: 4, cycles: 5 },
       },
     ],
@@ -98,6 +102,10 @@ export const sequences: YogaSequence[] = [
       {
         poseId: 'upward-facing-dog',
         breathing: { direction: 'inhale', seconds: 4, cycles: 1 },
+      },
+      {
+        poseId: 'downward-dog',
+        breathing: { direction: 'exhale', seconds: 4, cycles: 1 },
       },
       {
         poseId: 'downward-dog',
