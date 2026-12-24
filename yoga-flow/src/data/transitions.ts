@@ -1,7 +1,7 @@
 import type { YogaTransition } from '../types/yoga';
 
 const movementBreath = {
-  seconds: 4,
+  seconds: 3,
   cycles: 1,
 };
 

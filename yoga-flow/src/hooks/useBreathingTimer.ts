@@ -14,7 +14,7 @@ export function useBreathingTimer() {
   const [totalBreaths, setTotalBreaths] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
 
-  const [seconds, setSeconds] = useState(4);
+  const [seconds, setSeconds] = useState(3);
   const [breathingDirection, setBreathingDirection] =
     useState<BreathingDirection>('hold');
 

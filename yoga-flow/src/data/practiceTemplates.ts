@@ -5,7 +5,7 @@ const pose = (poseId: string): PracticeTemplateItem => ({
   poseId,
   breathing: {
     direction: 'hold',
-    seconds: 4,
+    seconds: 3,
     cycles: 1,
   },
 });
